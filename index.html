@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Audio ASMR Synth — Zero-MP3 Procedural Game Soundboard</title>
+  <meta name="description" content="Try a zero-dependency procedural Web Audio API soundboard synthesizing tactile ASMR pops, steam bursts, pore strip crackles, vacuum hums, and wipes live in the browser." />
+  <style>
+    :root {
+      --bg: #ECE8E1;
+      --surface: #F7F4EE;
+      --card: #FFFFFF;
+      --ink: #2A2521;
+      --muted: #5C5249;
+      --accent: #8A5A3C;
+      --accent-hover: #6E452C;
+      --border: #D8CFC3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      line-height: 1.6;
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(42, 37, 33, 0.06);
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 {
+      margin: 6px 0 10px;
+      font-family: Georgia, serif;
+      font-size: 28px;
+      line-height: 1.25;
+    }
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    button.pad {
+      appearance: none;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    button.pad:hover { border-color: var(--accent); }
+    button.pad:active { transform: scale(0.98); }
+    .pad-title {
+      display: block;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .pad-meta {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+    .section h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, serif;
+      font-size: 20px;
+    }
+    .section p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+    a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <article class="card">
+      <div class="eyebrow">Open-Source Web Audio API · 0 KB Audio Assets</div>
+      <h1>Web Audio ASMR Synth — Live Soundboard</h1>
+      <p class="lead">
+        Click any pad below to synthesize tactile skincare &amp; ASMR sound effects in real time using pure browser oscillators and filtered noise—no MP3 or WAV files required.
+      </p>
+
+      <div class="grid">
+        <button class="pad" data-sfx="pop">
+          <span class="pad-title">1. Extraction Pop</span>
+          <span class="pad-meta">Pitch-swept triangle + bandpass transient</span>
+        </button>
+        <button class="pad" data-sfx="steam">
+          <span class="pad-title">2. Warm Steam Towel</span>
+          <span class="pad-meta">Low-pass shaped noise burst</span>
+        </button>
+        <button class="pad" data-sfx="strip">
+          <span class="pad-title">3. Charcoal Strip Peel</span>
+          <span class="pad-meta">Randomized micro-crackle cascade</span>
+        </button>
+        <button class="pad" data-sfx="vacuum">
+          <span class="pad-title">4. Vacuum Suction</span>
+          <span class="pad-meta">Filtered sawtooth + low-pass air hum</span>
+        </button>
+        <button class="pad" data-sfx="wipe">
+          <span class="pad-title">5. Soothing Wet Wipe</span>
+          <span class="pad-meta">Soft bandpass glide envelope</span>
+        </button>
+      </div>
+
+      <div class="log" id="statusLog">Ready — click any sound pad above to initialize Web AudioContext.</div>
+
+      <section class="section">
+        <h2>See It in a Full 3D WebGL Game</h2>
+        <p>
+          This synthesizer was originally built for <a href="https://blackheadgame.me/">Blackhead Removal Game</a>, a free browser-based 3D ASMR skincare extraction simulator built with Three.js WebGL, dynamic 1024×1024 UV skin redness, and 9 interactive clinic tools.
+        </p>
+        <p>
+          You can also test how procedural audio pairs with zone-specific camera framing in the dedicated <a href="https://blackheadgame.me/nose-blackhead-removal-game">nose blackhead removal game</a> mode on desktop or mobile.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://blackheadgame.me/">Play Blackhead Removal Game →</a>
+          <a class="btn btn-outline" href="https://blackheadgame.me/nose-blackhead-removal-game">Try Nose Clinic Mode</a>
+          <a class="btn btn-outline" href="https://github.com/JollyHuang314/web-audio-asmr-synth">View Source on GitHub</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script type="module">
+    import { AsmrSynth } from "./asmr-synth.js";
+    const synth = new AsmrSynth();
+    const log = document.getElementById("statusLog");
+
+    document.querySelectorAll("button[data-sfx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sfx = btn.dataset.sfx;
+        if (sfx === "pop") synth.playPop(1.0);
+        if (sfx === "steam") synth.playSteam(0.45);
+        if (sfx === "strip") synth.playStripPeel(7);
+        if (sfx === "vacuum") synth.playVacuum(2, 0.42);
+        if (sfx === "wipe") synth.playWipe(0.28);
+        log.textContent = `Synthesized live via Web Audio API: ${sfx} (${new Date().toLocaleTimeString()})`;
+      });
+    });
+  </script>
+</body>
+</html>
